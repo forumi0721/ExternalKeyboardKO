@@ -181,6 +181,7 @@ fun SettingsScreen(context: SettingsActivity) {
     )
 
     // 설정 화면 레이아웃
+    AppUpdateEffect()
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
@@ -212,8 +213,6 @@ fun SettingsScreen(context: SettingsActivity) {
                     }
                     Spacer(modifier = Modifier.weight(1f))
                 }
-                Spacer(modifier = Modifier.height(8.dp))
-                AppUpdateCard()
                 Spacer(modifier = Modifier.height(8.dp))
             }
 
@@ -440,6 +439,7 @@ fun SettingsScreen(context: SettingsActivity) {
             item {
                 // 공지 섹션
                 NoticeSection()
+                AppUpdateCard(autoCheck = false)
             }
         }
 
