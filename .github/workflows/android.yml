@@ -188,6 +188,14 @@ jobs:
           name: ${{ github.event.repository.name }} ${{ github.ref_name }}
           files: dist/*.apk
           fail_on_unmatched_files: true
+      - name: Publish release announcement to source repository
+        if: steps.destination.outputs.private == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          token: ${{ github.token }}
+          name: ${{ github.ref_name }}
+          body: "APK 다운로드: https://github.com/${{ steps.destination.outputs.repository }}/releases/tag/${{ steps.destination.outputs.tag }}"
+          generate_release_notes: true
       - name: Publish to source repository
         if: steps.destination.outputs.private == 'false'
         uses: softprops/action-gh-release@v3
