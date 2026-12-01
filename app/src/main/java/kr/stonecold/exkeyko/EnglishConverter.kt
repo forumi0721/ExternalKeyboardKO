@@ -11,6 +11,7 @@ class EnglishConverter {
      * 현재 사용 중인 키보드 레이아웃 타입 (q, c, d, w)
      */
     private var layoutType = "q" // 기본값은 QWERTY 레이아웃
+    private var openWnnLayout = false
 
     /**
      * QWERTY에서 Dvorak으로의 소문자 키 매핑
@@ -110,8 +111,9 @@ class EnglishConverter {
      * 변환 레이아웃 설정 메서드
      * @param layout 레이아웃 유형 (q: QWERTY, c: Colemak, d: Dvorak)
      */
-    fun setLayout(layout: String) {
+    fun setLayout(layout: String, engine: String = "system") {
         layoutType = layout
+        openWnnLayout = engine == "openwnn"
         Log.d("EnglishConverter", "Layout type set to $layoutType")
     }
 
@@ -121,6 +123,16 @@ class EnglishConverter {
      * @return 출력 문자
      */
     fun convert(inputChar: Char): Char {
+        if (openWnnLayout) {
+            val table = when (layoutType) {
+                "d" -> kr.stonecold.exkeyko.openwnn.LayoutAlphabet.CONVERT_ENGLISH_DVORAK
+                "c" -> kr.stonecold.exkeyko.openwnn.LayoutAlphabet.CONVERT_ENGLISH_COLEMAK
+                else -> return inputChar
+            }
+            val key = inputChar.lowercaseChar().code
+            val shift = if (inputChar.isUpperCase()) 2 else 1
+            return table.firstOrNull { it[0] == key }?.get(shift)?.toChar() ?: inputChar
+        }
         val convertedChar = when (layoutType) {
             "c" -> qwertyToColemakLowerCaseMap[inputChar]
                 ?: qwertyToColemakUpperCaseMap[inputChar]

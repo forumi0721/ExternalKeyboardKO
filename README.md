@@ -7,7 +7,8 @@
 
 ## 주요 기능
 - **외부 키보드용 입력기:** Android 입력기 서비스로 동작하며, 외부 키보드 사용 환경에 맞춘 입력 설정을 제공합니다.
-- **libhangul 기반 한글 입력:** libhangul을 사용해 한글 입력을 지원하며, 빠르고 정확한 입력 환경을 제공합니다.
+- **선택형 한글 조합 엔진:** 기본 libhangul(두벌식·세벌식 등) 또는 OpenWnn(두벌식 표준·북한 배열)을 선택할 수 있습니다.
+- **선택형 영문 배열 처리:** Android 기본 또는 OpenWnn 배열 처리를 선택할 수 있습니다. QWERTY, Dvorak, Colemak을 지원하며 Workman은 Android 기본 처리에서 사용할 수 있습니다.
 
 ## 빌드
 
@@ -23,7 +24,13 @@
 libhangul의 라이선스에 대한 자세한 내용은 [LGPL 2.1](https://github.com/libhangul/libhangul/blob/main/COPYING)에서 확인할 수 있습니다.
 
 이 프로젝트에 사용된 [hanja.txt](https://github.com/libhangul/libhangul/blob/main/data/hanja/hanja.txt)는 BSD 3-Clause License를 따릅니다.
-haja.txt의 라이선스에 대한 자세한 내용은 [hanja.txt](https://github.com/libhangul/libhangul/blob/main/data/hanja/hanja.txt)에서 확인할 수 있습니다.
+hanja.txt의 라이선스에 대한 자세한 내용은 [hanja.txt](https://github.com/libhangul/libhangul/blob/main/data/hanja/hanja.txt)에서 확인할 수 있습니다.
+
+OpenWnn 한글 조합 엔진과 배열 테이블은 [OpenWnn Korean](https://github.com/forumi0721/openwnn-korean)에서 가져와 적용했으며 [Apache License 2.0](https://github.com/forumi0721/openwnn-korean/blob/main/MODULE_LICENSE_APACHE2)을 따릅니다. 자세한 고지는 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
+
+## Credits
+- [libhangul](https://github.com/libhangul/libhangul): 한글 조합 엔진 (LGPL-2.1)
+- [OpenWnn Korean](https://github.com/forumi0721/openwnn-korean): Java 한글 조합 엔진 및 한글·영문 배열 테이블 (Apache-2.0)
 
 ## 설치 방법
 1. **External Keyboard KO 다운로드 및 설치**
@@ -36,7 +43,7 @@ haja.txt의 라이선스에 대한 자세한 내용은 [hanja.txt](https://githu
    - 설정 화면에서 한글 레이아웃, 한자 입력 및 단축키 설정 등을 활성화할 수 있습니다.
 
 ## 중요 사항
-- **libhangul** 소스를 이용하여 한글 조합 기능을 구현하였으며, 이를 통해 정확하고 빠른 한글 입력이 가능합니다.
+- 한글 조합은 선택한 엔진(libhangul 또는 OpenWnn)에서 처리하며, 한자 사전 기능은 libhangul 기반 사전을 사용합니다.
 - 한글 및 한자 입력 기능은 외부 키보드 연결 상태에서만 동작합니다.
 
 ## 문의

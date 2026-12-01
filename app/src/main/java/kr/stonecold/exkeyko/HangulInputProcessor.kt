@@ -11,7 +11,19 @@ import java.io.FileOutputStream
  * @param keyboardLayout 한글 키보드 레이아웃
  */
 @Suppress("RedundantUnitReturnType")
-class HangulInputProcessor(private val keyboardLayout: String) : Closeable {
+class HangulInputProcessor(private val keyboardLayout: String, private val engineType: String = "libhangul") : Closeable {
+    private val openWnnEngine = if (engineType == "openwnn") kr.stonecold.exkeyko.openwnn.HangulEngine().apply {
+        setJamoTable(if (keyboardLayout == "2_nk") kr.stonecold.exkeyko.openwnn.LayoutDubul.JAMO_DUBUL_NK else kr.stonecold.exkeyko.openwnn.LayoutDubul.JAMO_DUBUL_STANDARD)
+        setCombinationTable(kr.stonecold.exkeyko.openwnn.LayoutDubul.COMB_DUBUL_STANDARD)
+        setListener { event ->
+            if (event is kr.stonecold.exkeyko.openwnn.HangulEngine.FinishComposingEvent && captureOpenWnnCommits) {
+                val finished = getComposing()
+                if (finished.isNotEmpty()) openWnnCommit += finished
+            }
+        }
+    } else null
+    private var openWnnCommit = ""
+    private var captureOpenWnnCommits = true
 
     /**
      * Static Init
@@ -27,7 +39,7 @@ class HangulInputProcessor(private val keyboardLayout: String) : Closeable {
      */
     init {
         initialize()
-        createContext(keyboardLayout)
+        createContext(if (engineType == "openwnn") "2" else keyboardLayout)
         Log.d("HangulInputProcessor", "HangulInputProcessor initialized with layout: $keyboardLayout")
     }
 
@@ -92,42 +104,91 @@ class HangulInputProcessor(private val keyboardLayout: String) : Closeable {
      * @param ascii 입력 키
      * @return 성공 여부
      */
-    external fun process(ascii: Int): Boolean
+    fun process(ascii: Int): Boolean {
+        val engine = openWnnEngine ?: return nativeProcess(ascii)
+        val previous = engine.getComposing()
+        val pendingBeforeInput = openWnnCommit.length
+        val character = ascii.toChar()
+        val shift = if (character.isUpperCase()) 1 else 0
+        val key = character.lowercaseChar().code
+        val jamo = engine.inputCode(key, shift)
+        if (jamo < 0) {
+            engine.resetComposition()
+            if (previous.isNotEmpty() && openWnnCommit.length == pendingBeforeInput) openWnnCommit += previous
+            return false
+        }
+        val result = engine.inputJamo(jamo)
+        if (result == kr.stonecold.exkeyko.openwnn.HangulEngine.INPUT_NON_HANGUL) {
+            if (previous.isNotEmpty() && openWnnCommit.length == pendingBeforeInput) openWnnCommit += previous
+            return false
+        }
+        return true
+    }
 
     /**
      * preedit 문자열을 반환하는 메서드
      * @return preedit 문자열
      */
-    external fun getPreeditString(): String?
+    fun getPreeditString(): String? = openWnnEngine?.getComposing() ?: nativeGetPreeditString()
 
     /**
      * commit 문자열을 반환하는 메서드
      * @return commit 문자열
      */
-    external fun getCommitString(): String?
+    fun getCommitString(): String? {
+        if (openWnnEngine == null) return nativeGetCommitString()
+        return openWnnCommit.also { openWnnCommit = "" }
+    }
 
     /**
      * 입력 상태 초기화 메서드
      */
-    external fun reset(): Unit
+    fun reset() {
+        if (openWnnEngine != null) {
+            captureOpenWnnCommits = false
+            openWnnEngine.resetComposition()
+            captureOpenWnnCommits = true
+            openWnnCommit = ""
+        } else nativeReset()
+    }
 
     /**
      * 입력 상태를 완료하고 commit 문자열을 반환하는 메서드
      * @return commit 문자열
      */
-    external fun flush(): String?
+    fun flush(): String? {
+        val engine = openWnnEngine ?: return nativeFlush()
+        val result = engine.getComposing()
+        captureOpenWnnCommits = false
+        engine.resetComposition()
+        captureOpenWnnCommits = true
+        openWnnCommit = ""
+        return result
+    }
 
     /**
      * backspace 입력 처리 메서드
      * @return 성공 여부
      */
-    external fun backspace(): Boolean
+    fun backspace(): Boolean {
+        val engine = openWnnEngine ?: return nativeBackspace()
+        openWnnCommit = ""
+        return engine.backspace()
+    }
 
     /**
      * 조합 중인 문자가 비어 있는지 확인하는 메서드
      * @return 조합 Empty 여부
      */
-    external fun isEmpty(): Boolean
+    fun isEmpty(): Boolean = if (openWnnEngine == null) nativeIsEmpty() else openWnnEngine.getComposing().isEmpty()
+
+    private external fun nativeProcess(ascii: Int): Boolean
+    private external fun nativeGetPreeditString(): String?
+    private external fun nativeGetCommitString(): String?
+    private external fun nativeReset(): Unit
+    private external fun nativeFlush(): String?
+    private external fun nativeBackspace(): Boolean
+    private external fun nativeIsEmpty(): Boolean
 
     /**
      * 조합 중인 초성이 있는지 확인하는 메서드

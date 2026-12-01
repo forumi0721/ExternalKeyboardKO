@@ -44,7 +44,9 @@ class HangulInputMethodService : InputMethodService(), SharedPreferences.OnShare
     // 설정 변수
     private lateinit var prefs: SharedPreferences
     private var prefEnglishLayout: String = PreferenceDefaults.pref_english_layout
+    private var prefEnglishEngine: String = PreferenceDefaults.pref_english_engine
     private var prefHangulLayout: String = PreferenceDefaults.pref_hangul_layout
+    private var prefHangulEngine: String = PreferenceDefaults.pref_hangul_engine
     private var prefHanjaSelectType: String = PreferenceDefaults.pref_hanja_select_type
     private var prefHangulAutoReorder: Boolean = PreferenceDefaults.pref_hangul_auto_reorder
     private var prefHangulCombiOnDoubleStroke: Boolean = PreferenceDefaults.pref_hangul_combi_on_double_stroke
@@ -74,16 +76,15 @@ class HangulInputMethodService : InputMethodService(), SharedPreferences.OnShare
     override fun onCreate() {
         super.onCreate()
 
-        // HangulInputProcessor 초기화
-        hangulInputProcessor = HangulInputProcessor(prefHangulLayout)
-        hangulInputProcessor.initHanjaTable(this)
-
         // SharedPreferences 인스턴스 가져오기 및 리스너 등록
         prefs = getSharedPreferences("app_settings", Context.MODE_PRIVATE)
         prefs.registerOnSharedPreferenceChangeListener(this)
 
         // SharedPreferences에서 사용자 설정 로드
         loadPreferences()
+        hangulInputProcessor = HangulInputProcessor(prefHangulLayout, prefHangulEngine)
+        hangulInputProcessor.initHanjaTable(this)
+        applyHangulProcessorSettings()
     }
 
     /**
@@ -228,7 +229,7 @@ class HangulInputMethodService : InputMethodService(), SharedPreferences.OnShare
 
         // 영문 모드 처리
         if (!isKoreanMode()) {
-            if (prefEnglishLayout == "q") {
+            if (prefEnglishLayout == "q" && prefEnglishEngine == "system") {
                 return super.onKeyDown(keyCode, event)
             } else {
                 if (asciiChar != 0.toChar()) {
@@ -393,8 +394,14 @@ class HangulInputMethodService : InputMethodService(), SharedPreferences.OnShare
     private fun loadPreferences() {
         prefEnglishLayout = prefs.getString("pref_english_layout", PreferenceDefaults.pref_english_layout)
             ?: PreferenceDefaults.pref_english_layout
+        val previousHangulEngine = prefHangulEngine
+        val previousHangulLayout = prefHangulLayout
+        prefEnglishEngine = prefs.getString("pref_english_engine", PreferenceDefaults.pref_english_engine)
+            ?: PreferenceDefaults.pref_english_engine
         prefHangulLayout = prefs.getString("pref_hangul_layout", PreferenceDefaults.pref_hangul_layout)
             ?: PreferenceDefaults.pref_hangul_layout
+        prefHangulEngine = prefs.getString("pref_hangul_engine", PreferenceDefaults.pref_hangul_engine)
+            ?: PreferenceDefaults.pref_hangul_engine
         prefHanjaSelectType = prefs.getString("pref_hanja_select_type", PreferenceDefaults.pref_hanja_select_type)
             ?: PreferenceDefaults.pref_hanja_select_type
         prefHangulAutoReorder = prefs.getBoolean("pref_hangul_auto_reorder", PreferenceDefaults.pref_hangul_auto_reorder)
@@ -410,17 +417,20 @@ class HangulInputMethodService : InputMethodService(), SharedPreferences.OnShare
         prefUseCtrlNumberToFunction = prefs.getBoolean("pref_use_ctrl_number_to_function", PreferenceDefaults.pref_use_ctrl_number_to_function)
         prefUseCtrlGraveToEsc = prefs.getBoolean("pref_use_ctrl_grave_to_esc", PreferenceDefaults.pref_use_ctrl_grave_to_esc)
 
-        // HangulInputProcessor 설정 적용
-        hangulInputProcessor.selectKeyboard(prefHangulLayout)
-        hangulInputProcessor.setOption(0, prefHangulAutoReorder)
-        hangulInputProcessor.setOption(1, prefHangulCombiOnDoubleStroke)
-        hangulInputProcessor.setOption(2, prefHangulNonChoseongCombi)
+        if (::hangulInputProcessor.isInitialized) {
+            if (previousHangulEngine != prefHangulEngine || previousHangulLayout != prefHangulLayout) {
+                hangulInputProcessor.close()
+                hangulInputProcessor = HangulInputProcessor(prefHangulLayout, prefHangulEngine)
+                hangulInputProcessor.initHanjaTable(this)
+            }
+            applyHangulProcessorSettings()
+        }
 
         // KoreanChecker 설정 적용
-        koreanChecker.setLayout(prefHangulLayout)
+        koreanChecker.setLayout(if (prefHangulEngine == "openwnn") "2" else prefHangulLayout)
 
         // EnglishConverter 설정 적용
-        englishConverter.setLayout(prefEnglishLayout)
+        englishConverter.setLayout(prefEnglishLayout, prefEnglishEngine)
 
         // 한자 입력 설정
         dismissCandidates(true)
@@ -437,6 +447,15 @@ class HangulInputMethodService : InputMethodService(), SharedPreferences.OnShare
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 prefInputModeToastMessage = false
             }
+        }
+    }
+
+    private fun applyHangulProcessorSettings() {
+        if (prefHangulEngine == "libhangul") {
+            hangulInputProcessor.selectKeyboard(prefHangulLayout)
+            hangulInputProcessor.setOption(0, prefHangulAutoReorder)
+            hangulInputProcessor.setOption(1, prefHangulCombiOnDoubleStroke)
+            hangulInputProcessor.setOption(2, prefHangulNonChoseongCombi)
         }
     }
 

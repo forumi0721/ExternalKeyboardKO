@@ -17,11 +17,13 @@ object PreferenceDefaults {
      * 기본 영문 레이아웃
      */
     const val pref_english_layout: String = "q"
+    const val pref_english_engine: String = "system"
 
     /**
      * 기본 한글 레이아웃
      */
     const val pref_hangul_layout: String = "2"
+    const val pref_hangul_engine: String = "libhangul"
 
     /**
      * 한자 입력 방식 설정

@@ -69,7 +69,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_finalizeProcessor(JNIEnv *env, jo
  */
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_process(JNIEnv *env, jobject obj, jint ascii) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeProcess(JNIEnv *env, jobject obj, jint ascii) {
     if (context != nullptr) {
         bool result = hangul_ic_process(context, ascii);
         return result ? JNI_TRUE : JNI_FALSE;
@@ -83,7 +83,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_process(JNIEnv *env, jobject obj,
  */
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_getPreeditString(JNIEnv *env, jobject obj) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeGetPreeditString(JNIEnv *env, jobject obj) {
     if (context != nullptr) {
         const ucschar* preedit = hangul_ic_get_preedit_string(context);
         if (preedit != nullptr) {
@@ -100,7 +100,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_getPreeditString(JNIEnv *env, job
   */
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_getCommitString(JNIEnv *env, jobject obj) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeGetCommitString(JNIEnv *env, jobject obj) {
     if (context != nullptr) {
         const ucschar* commit = hangul_ic_get_commit_string(context);
         if (commit != nullptr) {
@@ -116,7 +116,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_getCommitString(JNIEnv *env, jobj
  */
 extern "C"
 JNIEXPORT void JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_reset(JNIEnv *env, jobject obj) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeReset(JNIEnv *env, jobject obj) {
     if (context != nullptr) {
         hangul_ic_reset(context);
     }
@@ -128,7 +128,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_reset(JNIEnv *env, jobject obj) {
  */
 extern "C"
 JNIEXPORT jstring JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_flush(JNIEnv *env, jobject obj) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeFlush(JNIEnv *env, jobject obj) {
     if (context != nullptr) {
         const ucschar* flushString = hangul_ic_flush(context);
         if (flushString != nullptr) {
@@ -145,7 +145,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_flush(JNIEnv *env, jobject obj) {
  */
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_backspace(JNIEnv *env, jobject obj) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeBackspace(JNIEnv *env, jobject obj) {
     if (context != nullptr) {
         bool result = hangul_ic_backspace(context);
         return result ? JNI_TRUE : JNI_FALSE;
@@ -159,7 +159,7 @@ Java_kr_stonecold_exkeyko_HangulInputProcessor_backspace(JNIEnv *env, jobject ob
  */
 extern "C"
 JNIEXPORT jboolean JNICALL
-Java_kr_stonecold_exkeyko_HangulInputProcessor_isEmpty(JNIEnv *env, jobject obj) {
+Java_kr_stonecold_exkeyko_HangulInputProcessor_nativeIsEmpty(JNIEnv *env, jobject obj) {
     if (context != nullptr) {
         bool result = hangul_ic_is_empty(context);
         return result ? JNI_TRUE : JNI_FALSE;

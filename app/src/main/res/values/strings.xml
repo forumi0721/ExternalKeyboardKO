@@ -20,6 +20,13 @@
 
     <!-- 키보드 레이아웃 관련 -->
     <string name="english_keyboard_title">영문 배열</string>
+    <string name="english_engine_title">영문 입력 처리</string>
+    <string name="english_engine_desc">Android 기본 처리 또는 OpenWnn 배열 처리를 선택합니다.</string>
+    <string name="hangul_engine_title">한글 조합 엔진</string>
+    <string name="hangul_engine_desc">한글 엔진을 선택하면 지원하는 배열만 표시합니다.</string>
+    <string name="engine_android">기본 (Android)</string>
+    <string name="engine_libhangul">기본 (libhangul)</string>
+    <string name="engine_openwnn">OpenWnn</string>
     <string name="english_keyboard_desc">영문 자판의 Qwerty, Dvorak 자판 배열을 설정합니다.</string>
     <string name="english_qwerty">쿼티 (Qwerty)</string>
     <string name="english_dvorak">드보락 (Dvorak)</string>
@@ -29,6 +36,7 @@
     <string name="korean_keyboard_title">한글 배열</string>
     <string name="korean_keyboard_desc">한글 자판의 두벌식, 세벌식 등 자판 배열을 설정합니다.</string>
     <string name="hangul_2">두벌식</string>
+    <string name="hangul_2_nk">두벌식 (북한)</string>
     <string name="hangul_2y">두벌식 옛글</string>
     <string name="hangul_3f">세벌식 최종</string>
     <string name="hangul_39">세벌식 390</string>

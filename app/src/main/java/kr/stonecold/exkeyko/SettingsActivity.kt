@@ -129,7 +129,9 @@ fun SettingsScreen(context: SettingsActivity) {
 
     // 상태 변수로 설정 값을 관리
     var selectedEnglishKeyboard by remember { mutableStateOf(prefs.getString("pref_english_layout", PreferenceDefaults.pref_english_layout) ?: PreferenceDefaults.pref_english_layout) }
+    var selectedEnglishEngine by remember { mutableStateOf(prefs.getString("pref_english_engine", PreferenceDefaults.pref_english_engine) ?: PreferenceDefaults.pref_english_engine) }
     var selectedKoreanKeyboard by remember { mutableStateOf(prefs.getString("pref_hangul_layout", PreferenceDefaults.pref_hangul_layout) ?: PreferenceDefaults.pref_hangul_layout) }
+    var selectedHangulEngine by remember { mutableStateOf(prefs.getString("pref_hangul_engine", PreferenceDefaults.pref_hangul_engine) ?: PreferenceDefaults.pref_hangul_engine) }
     var selectedHanjaSelectType by remember { mutableStateOf(prefs.getString("pref_hanja_select_type", PreferenceDefaults.pref_hanja_select_type) ?: PreferenceDefaults.pref_hanja_select_type) }
     var isAutoReorderEnabled by remember { mutableStateOf(prefs.getBoolean("pref_hangul_auto_reorder", PreferenceDefaults.pref_hangul_auto_reorder)) }
     var isCombiOnDoubleStrokeEnabled by remember { mutableStateOf(prefs.getBoolean("pref_hangul_combi_on_double_stroke", PreferenceDefaults.pref_hangul_combi_on_double_stroke)) }
@@ -157,13 +159,28 @@ fun SettingsScreen(context: SettingsActivity) {
         prefs.edit { putBoolean("pref_input_mode_toast_message", false) }
     }
 
-    val optionEnglishKeyboard = listOf(
+    val optionEnglishEngine = listOf(
+        stringResource(R.string.engine_android) to "system",
+        stringResource(R.string.engine_openwnn) to "openwnn",
+    )
+    val optionEnglishKeyboard = if (selectedEnglishEngine == "openwnn") listOf(
+        stringResource(R.string.english_qwerty) to "q",
+        stringResource(R.string.english_dvorak) to "d",
+        stringResource(R.string.english_colemak) to "c",
+    ) else listOf(
         stringResource(R.string.english_qwerty) to "q",
         stringResource(R.string.english_dvorak) to "d",
         stringResource(R.string.english_colemak) to "c",
         stringResource(R.string.english_workman) to "w",
     )
-    val optionKoreanKeyboard = listOf(
+    val optionHangulEngine = listOf(
+        stringResource(R.string.engine_libhangul) to "libhangul",
+        stringResource(R.string.engine_openwnn) to "openwnn",
+    )
+    val optionKoreanKeyboard = if (selectedHangulEngine == "openwnn") listOf(
+        stringResource(R.string.hangul_2) to "2",
+        stringResource(R.string.hangul_2_nk) to "2_nk",
+    ) else listOf(
         stringResource(R.string.hangul_2) to "2",
         stringResource(R.string.hangul_2y) to "2y",
         stringResource(R.string.hangul_3f) to "3f",
@@ -264,6 +281,21 @@ fun SettingsScreen(context: SettingsActivity) {
             item {
                 // 키보드 배열 선택 섹션
                 OptionItemKeyboard(
+                    title = stringResource(R.string.english_engine_title),
+                    description = stringResource(R.string.english_engine_desc),
+                    keyboardOptions = optionEnglishEngine,
+                    selectedKeyboard = selectedEnglishEngine,
+                    onKeyboardSelected = { newValue ->
+                        selectedEnglishEngine = newValue
+                        savePreference(prefs, "pref_english_engine", newValue)
+                        if (newValue == "openwnn" && selectedEnglishKeyboard == "w") {
+                            selectedEnglishKeyboard = "q"
+                            savePreference(prefs, "pref_english_layout", "q")
+                        }
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OptionItemKeyboard(
                     title = stringResource(R.string.english_keyboard_title),
                     description = stringResource(R.string.english_keyboard_desc),
                     keyboardOptions = optionEnglishKeyboard,
@@ -271,6 +303,24 @@ fun SettingsScreen(context: SettingsActivity) {
                     onKeyboardSelected = { newValue ->
                         selectedEnglishKeyboard = newValue
                         savePreference(prefs, "pref_english_layout", newValue)
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OptionItemKeyboard(
+                    title = stringResource(R.string.hangul_engine_title),
+                    description = stringResource(R.string.hangul_engine_desc),
+                    keyboardOptions = optionHangulEngine,
+                    selectedKeyboard = selectedHangulEngine,
+                    onKeyboardSelected = { newValue ->
+                        selectedHangulEngine = newValue
+                        savePreference(prefs, "pref_hangul_engine", newValue)
+                        if (newValue == "openwnn" && selectedKoreanKeyboard !in setOf("2", "2_nk")) {
+                            selectedKoreanKeyboard = "2"
+                            savePreference(prefs, "pref_hangul_layout", "2")
+                        } else if (newValue == "libhangul" && selectedKoreanKeyboard == "2_nk") {
+                            selectedKoreanKeyboard = "2"
+                            savePreference(prefs, "pref_hangul_layout", "2")
+                        }
                     }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
