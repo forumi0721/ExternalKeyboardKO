@@ -14,10 +14,10 @@
 로컬 debug APK는 `./build.sh debug`, 서명된 release APK는 `./build.sh release`로 빌드합니다. Release 서명 정보는 로컬 `~/.bin/KeyStore/`에서 읽습니다. GitHub Actions는 별도 workflow에서 빌드합니다. Kotlin Gradle 의존성은 CI 저장소 조회 안정성을 위해 Maven Central 미러를 사용합니다.
 
 ## 소스 코드
-소스 코드는 GitHub에서 확인할 수 있습니다: [External Keyboard KO 소스 코드](https://github.com/forumi0721/ExternalKeyboardKO)
+소스 코드는 GitHub에서 확인할 수 있습니다: [External Keyboard KO 소스 코드](https://github.com/forumi0721/ExternalKeyboardKO-Android)
 
 ## License
-이 프로젝트는 Apache License v2.0을 따릅니다. 자세한 내용은 [LICENSE](https://github.com/forumi0721/ExternalKeyboardKO/blob/main/LICENSE)를 참고하세요.
+이 프로젝트는 Apache License v2.0을 따릅니다. 자세한 내용은 [LICENSE](https://github.com/forumi0721/ExternalKeyboardKO-Android/blob/main/LICENSE)를 참고하세요.
 
 이 프로젝트에 사용된 [libhangul](https://github.com/libhangul/libhangul)은 LGPL 2.1 라이선스를 따릅니다.
 libhangul의 라이선스에 대한 자세한 내용은 [LGPL 2.1](https://github.com/libhangul/libhangul/blob/main/COPYING)에서 확인할 수 있습니다.
@@ -27,7 +27,7 @@ haja.txt의 라이선스에 대한 자세한 내용은 [hanja.txt](https://githu
 
 ## 설치 방법
 1. **External Keyboard KO 다운로드 및 설치**
-   - [Release 페이지](https://github.com/forumi0721/ExternalKeyboardKO/releases)에서 최신 버전을 다운로드하여 설치합니다.
+   - [Release 페이지](https://github.com/forumi0721/ExternalKeyboardKO-Android/releases)에서 최신 버전을 다운로드하여 설치합니다.
 
 2. **키보드 활성화**
    - 언어 설정에서 **External Keyboard KO**를 활성화합니다.
@@ -40,5 +40,5 @@ haja.txt의 라이선스에 대한 자세한 내용은 [hanja.txt](https://githu
 - 한글 및 한자 입력 기능은 외부 키보드 연결 상태에서만 동작합니다.
 
 ## 문의
-앱 사용 중 문제가 발생하거나 문의사항이 있으면 [Issues 페이지](https://github.com/forumi0721/ExternalKeyboardKO/issues)를 통해 알려주세요.
+앱 사용 중 문제가 발생하거나 문의사항이 있으면 [Issues 페이지](https://github.com/forumi0721/ExternalKeyboardKO-Android/issues)를 통해 알려주세요.
 
